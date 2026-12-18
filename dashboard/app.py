@@ -20,9 +20,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TELECOM_PARQUET = PROJECT_ROOT / "data" / "processed" / "telecom_afrique.parquet"
 
 GROUP = [
-    {"matricule": "SI023922", "Nom": "ISAMBO", "Postnom": "ELIKA", "Prénom": "LOUIS"},
-    {"Matricule": "SI013522", "Nom": "LUKALI", "Postnom": "BUKASA", "Prénom": "DANIEL"},
-    {"Matricule": "SI004022", "Nom": "MAWEJA", "Postnom": "NAVITA", "Prénom": "JELLY"},
+    {"matricule": "SI023922", "nom": "ISAMBO", "postnom": "ELIKA", "prenom": "LOUIS"},
+    {"matricule": "SI013522", "nom": "LUKALI", "postnom": "BUKASA", "prenom": "DANIEL"},
+    {"matricule": "SI004022", "nom": "MAWEJA", "postnom": "NAVITA", "prenom": "JELLY"},
 ]
 
 # Palette télécom
@@ -226,14 +226,14 @@ def main() -> None:
 
         st.markdown("---")
         st.markdown("### 👥 Groupe Télécom")
-        for m in GROUP:
+        for member in GROUP:
+            full_name = f"{member['prenom']} {member['nom']} {member['postnom']}"
+            matricule = member["matricule"]
             st.markdown(
-                f"""
-                <div class="member-card">
-                  <div class="member-name">{m['Prénom']} {m['Nom']} {m['Postnom']}</div>
-                  <div class="member-id">{m['Matricule']}</div>
-                </div>
-                """,
+                f'<div class="member-card">'
+                f'<div class="member-name">{full_name}</div>'
+                f'<div class="member-id">{matricule}</div>'
+                f"</div>",
                 unsafe_allow_html=True,
             )
         st.caption("Master Big Data Analytics — UPC")

@@ -5,7 +5,7 @@
 Guide pour **lancer**, **déployer** et **valider** le projet depuis **Ubuntu** (Docker en dual-boot).
 
 **Groupe TÉLÉCOM** : ISAMBO Elika Louis · LUKALI Bukasa Daniel · MAWEJA Navita Jelly  
-**Repo** : https://github.com/JellyMnavita/big_data_sant-_afrique
+**Repo** : https://github.com/JellyMnavita/big_data_telecom
 
 ---
 
@@ -15,8 +15,8 @@ Préférer un clone sur le disque Linux (`~/projets/`, ext4) plutôt que `/mnt/c
 
 ```bash
 cd ~ && mkdir -p ~/projets && cd ~/projets
-git clone https://github.com/JellyMnavita/big_data_sant-_afrique.git
-cd big_data_sant-_afrique
+git clone https://github.com/JellyMnavita/big_data_telecom.git
+cd big_data_telecom
 ```
 
 ---

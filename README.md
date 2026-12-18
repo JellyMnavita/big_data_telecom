@@ -57,8 +57,8 @@ World Bank ICT ──► Kestra DAG ──► GCS Parquet (Bronze)
 > **Ubuntu (dual-boot / Docker)** : [`docs/RUNBOOK-UBUNTU.pdf`](docs/RUNBOOK-UBUNTU.pdf)
 
 ```bash
-git clone https://github.com/JellyMnavita/big_data_sant-_afrique.git
-cd big_data_sant-_afrique
+git clone https://github.com/JellyMnavita/big_data_telecom.git
+cd big_data_telecom
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env   # renseigner GCP_* + credentials/gcp-sa.json
