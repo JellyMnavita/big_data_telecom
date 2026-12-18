@@ -249,7 +249,7 @@ def build():
     ))
     story.append(Spacer(1, 22 * mm))
     story.append(Paragraph(
-        "Repo GitHub<br/>https://github.com/JellyMnavita/big_data_sant-_afrique",
+        "Repo GitHub<br/>https://github.com/JellyMnavita/big_data_telecom",
         st["CoverS"],
     ))
     story.append(PageBreak())
@@ -299,8 +299,8 @@ def build():
     story.append(Paragraph("Option A — reclone propre (recommandé)", st["H2"]))
     story.append(code_block(
         "cd ~ && mkdir -p ~/projets && cd ~/projets\n"
-        "git clone https://github.com/JellyMnavita/big_data_sant-_afrique.git\n"
-        "cd big_data_sant-_afrique",
+        "git clone https://github.com/JellyMnavita/big_data_telecom.git\n"
+        "cd big_data_telecom",
         W,
     ))
     story.append(Paragraph("Option B — dossier Windows monté", st["H2"]))
@@ -359,7 +359,7 @@ def build():
     story.append(PhaseBanner("2", "Configuration locale", W))
     story.append(Spacer(1, 3 * mm))
     story.append(code_block(
-        "cd ~/projets/big_data_sant-_afrique\n"
+        "cd ~/projets/big_data_telecom\n"
         "python3 -m venv .venv && source .venv/bin/activate\n"
         "pip install -U pip && pip install -r requirements.txt\n"
         "cp .env.example .env && nano .env",
@@ -559,9 +559,9 @@ def build():
         st["Body"],
     ))
     story.append(code_block(
-        "cd /tmp && rm -rf big_data_sant-_afrique\n"
-        "git clone https://github.com/JellyMnavita/big_data_sant-_afrique.git\n"
-        "cd big_data_sant-_afrique\n"
+        "cd /tmp && rm -rf big_data_telecom\n"
+        "git clone https://github.com/JellyMnavita/big_data_telecom.git\n"
+        "cd big_data_telecom\n"
         "cp /chemin/vers/.env .env\n"
         "mkdir -p credentials && cp /chemin/vers/gcp-sa.json credentials/\n"
         "python3 -m venv .venv && source .venv/bin/activate\n"
