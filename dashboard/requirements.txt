@@ -3,4 +3,6 @@ pandas>=2.1.0
 numpy>=1.26.0
 plotly>=5.18.0
 python-dotenv>=1.0.0
+google-cloud-bigquery>=3.14.0
+db-dtypes>=1.2.0
 pyarrow>=14.0.0

@@ -73,12 +73,8 @@ cd dbt && dbt deps --profiles-dir . && dbt run --profiles-dir . && dbt test --pr
 streamlit run dashboard/app.py
 ```
 
-Démo sans Cloud :
-
-```bash
-python -m orchestration.ingest_telecom --local-only
-streamlit run dashboard/app.py
-```
+Le dashboard lit la couche Gold BigQuery : `fact_telecom_monthly` et `mart_telecom_kpis`.
+Il faut donc l'ingestion Cloud et `dbt run` avant `streamlit run dashboard/app.py`.
 
 Make : `make up` · `make apply` · `make pipeline` · `make dashboard`
 

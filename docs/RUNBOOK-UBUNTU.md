@@ -119,4 +119,4 @@ bq query --use_legacy_sql=false \
 | Docker permission | `usermod -aG docker` + re-login |
 | Bucket name exists | Changer `GCS_BUCKET_NAME` |
 | Compose lent sur /mnt/c | Recloner dans `~/projets` |
-| Streamlit vide | `python -m orchestration.ingest_telecom --local-only` |
+| Streamlit vide | Vérifier BigQuery Gold (`fact_telecom_monthly`, `mart_telecom_kpis`) et `credentials/gcp-sa.json` |

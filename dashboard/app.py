@@ -19,8 +19,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-TELECOM_PARQUET = PROJECT_ROOT / "data" / "processed" / "telecom_afrique.parquet"
-TELECOM_SAMPLE = PROJECT_ROOT / "data" / "sample" / "telecom_afrique_sample.csv"
 FAVICON = Path(__file__).resolve().parent / "favicon.png"
 
 ICONS = {
@@ -211,48 +209,69 @@ st.markdown(
 )
 
 
+def _setting(name: str, default: str | None = None) -> str | None:
+    value = os.getenv(name, default)
+    try:
+        if name in st.secrets:
+            secret = st.secrets[name]
+            if secret not in (None, ""):
+                return str(secret)
+    except Exception:
+        pass
+    return value
+
+
+def _bigquery_client(project: str):
+    from google.cloud import bigquery
+
+    try:
+        if "gcp_service_account" in st.secrets:
+            from google.oauth2 import service_account
+
+            info = dict(st.secrets["gcp_service_account"])
+            credentials = service_account.Credentials.from_service_account_info(info)
+            return bigquery.Client(project=project, credentials=credentials)
+    except Exception:
+        pass
+
+    cred_path = _setting("GOOGLE_APPLICATION_CREDENTIALS")
+    if cred_path:
+        path = Path(cred_path)
+        if not path.is_absolute():
+            path = (PROJECT_ROOT / path).resolve()
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(path)
+    return bigquery.Client(project=project)
+
+
 @st.cache_data(ttl=600)
-def load_telecom() -> tuple[pd.DataFrame | None, str]:
-    if TELECOM_PARQUET.exists():
-        try:
-            df = pd.read_parquet(TELECOM_PARQUET)
-            df["report_date"] = pd.to_datetime(df["report_date"])
-            return df, "Parquet Télécom (Bronze)"
-        except Exception:
-            pass
+def load_telecom() -> tuple[pd.DataFrame | None, pd.DataFrame | None, str]:
+    """Lit la couche Gold BigQuery : fait mensuel + mart KPI."""
+    project = _setting("GCP_PROJECT_ID")
+    analytics = _setting("BQ_DATASET_ANALYTICS", "telecom_afrique_analytics")
+    if not project or not analytics:
+        return None, None, ""
 
-    if TELECOM_SAMPLE.exists():
-        try:
-            df = pd.read_csv(TELECOM_SAMPLE)
-            df["report_date"] = pd.to_datetime(df["report_date"])
-            return df, "Échantillon Télécom (CSV)"
-        except Exception:
-            pass
-
-    project = os.getenv("GCP_PROJECT_ID")
-    analytics = os.getenv("BQ_DATASET_ANALYTICS", "telecom_afrique_analytics")
-    raw = os.getenv("BQ_DATASET_RAW", "telecom_afrique_raw")
-    if project and os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
-        try:
-            from google.cloud import bigquery
-
-            client = bigquery.Client(project=project)
-            fact = os.getenv(
-                "BQ_FACT_TABLE",
-                f"{project}.{analytics}_marts.fact_telecom_monthly",
-            )
-            try:
-                q = f"select * from `{fact}` where is_africa = true"
-                df = client.query(q).to_dataframe()
-            except Exception:
-                q = f"select * from `{project}.{raw}.telecom_indicators_raw` where is_africa = true"
-                df = client.query(q).to_dataframe()
-            if len(df) > 0:
-                df["report_date"] = pd.to_datetime(df["report_date"])
-                return df, "BigQuery (Télécom Gold/Raw)"
-        except Exception:
-            pass
-    return None, ""
+    client = _bigquery_client(project)
+    fact = _setting(
+        "BQ_FACT_TABLE",
+        f"{project}.{analytics}_marts.fact_telecom_monthly",
+    )
+    mart = _setting(
+        "BQ_MART_TABLE",
+        f"{project}.{analytics}_marts.mart_telecom_kpis",
+    )
+    fact_df = client.query(
+        f"select * from `{fact}` where is_africa = true"
+    ).to_dataframe()
+    mart_df = client.query(
+        f"select * from `{mart}` where grain = 'country_snapshot'"
+    ).to_dataframe()
+    if fact_df.empty:
+        return None, None, ""
+    fact_df["report_date"] = pd.to_datetime(fact_df["report_date"])
+    if not mart_df.empty and "last_report_date" in mart_df.columns:
+        mart_df["report_date"] = pd.to_datetime(mart_df["last_report_date"])
+    return fact_df, mart_df, "BigQuery Gold · fact_telecom_monthly + mart_telecom_kpis"
 
 
 def plot_layout(fig: go.Figure, height: int = 420) -> go.Figure:
@@ -327,9 +346,16 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    df, source = load_telecom()
+    try:
+        df, mart, source = load_telecom()
+    except Exception as exc:  # noqa: BLE001
+        st.error(f"Lecture BigQuery Gold impossible : {exc}")
+        st.stop()
     if df is None or df.empty:
-        st.error("Aucune donnée télécom. Vérifiez `data/sample/telecom_afrique_sample.csv` ou lancez l'ingestion.")
+        st.error(
+            "Aucune donnée Gold. Lancez l'ingestion puis `dbt run`, "
+            "et vérifiez les accès BigQuery."
+        )
         st.stop()
 
     with st.sidebar:
@@ -388,6 +414,14 @@ def main() -> None:
 
     filtered["mobile_internet_gap"] = filtered["mobile_subs_per_100"] - filtered["internet_users_pct"]
     latest = filtered.sort_values("report_date").groupby("country_name", as_index=False).tail(1)
+    if mart is not None and not mart.empty and "report_date" in mart.columns:
+        mart_max = mart["report_date"].max()
+        if pd.notna(mart_max) and start <= mart_max <= end:
+            mart_latest = mart[mart["country_name"].isin(selected)].copy()
+            if sel_regions and "region" in mart_latest.columns:
+                mart_latest = mart_latest[mart_latest["region"].isin(sel_regions)]
+            if not mart_latest.empty:
+                latest = mart_latest
     first = filtered.sort_values("report_date").groupby("country_name", as_index=False).head(1)
     rdc_latest = latest[latest.get("is_rdc", False) == True]  # noqa: E712
 
