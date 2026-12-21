@@ -456,4 +456,6 @@ def build_pdf(path: Path) -> None:
 
 if __name__ == "__main__":
     build_pptx(DOCS / "presentation-capstone.pptx")
-    build_pdf(DOCS / "rapport-projet-telecom-afrique.pdf")
+    from generate_rapport_complet import build as build_rapport_complet
+
+    build_rapport_complet()
