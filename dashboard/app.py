@@ -20,6 +20,7 @@ load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TELECOM_PARQUET = PROJECT_ROOT / "data" / "processed" / "telecom_afrique.parquet"
+TELECOM_SAMPLE = PROJECT_ROOT / "data" / "sample" / "telecom_afrique_sample.csv"
 FAVICON = Path(__file__).resolve().parent / "favicon.png"
 
 ICONS = {
@@ -220,6 +221,14 @@ def load_telecom() -> tuple[pd.DataFrame | None, str]:
         except Exception:
             pass
 
+    if TELECOM_SAMPLE.exists():
+        try:
+            df = pd.read_csv(TELECOM_SAMPLE)
+            df["report_date"] = pd.to_datetime(df["report_date"])
+            return df, "Échantillon Télécom (CSV)"
+        except Exception:
+            pass
+
     project = os.getenv("GCP_PROJECT_ID")
     analytics = os.getenv("BQ_DATASET_ANALYTICS", "telecom_afrique_analytics")
     raw = os.getenv("BQ_DATASET_RAW", "telecom_afrique_raw")
@@ -320,7 +329,7 @@ def main() -> None:
 
     df, source = load_telecom()
     if df is None or df.empty:
-        st.error("Aucune donnée télécom. Lancez : `python -m orchestration.ingest_telecom --local-only`")
+        st.error("Aucune donnée télécom. Vérifiez `data/sample/telecom_afrique_sample.csv` ou lancez l'ingestion.")
         st.stop()
 
     with st.sidebar:
