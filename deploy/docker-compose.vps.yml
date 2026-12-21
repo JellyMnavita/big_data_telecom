@@ -1,0 +1,52 @@
+# Override VPS : Kestra derrière Caddy, sans port public.
+services:
+  kestra:
+    ports: !override []
+    networks:
+      - default
+      - telecom_edge
+    volumes:
+      - kestra-data:/app/storage
+      - kestra-wd:/tmp/kestra-wd
+      - ./orchestration/kestra:/app/flows:ro
+      - ./orchestration:/app/orchestration:ro
+      - ./dbt:/app/dbt:ro
+      - ./credentials:/credentials:ro
+      - ./.env:/app/.env:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: kestra
+            password: k3str4
+        kestra:
+          server:
+            basic-auth:
+              username: ${KESTRA_BASIC_AUTH_USERNAME}
+              password: ${KESTRA_BASIC_AUTH_PASSWORD}
+          repository:
+            type: postgres
+          storage:
+            type: local
+            local:
+              basePath: "/app/storage"
+          queue:
+            type: postgres
+          tasks:
+            tmpDir:
+              path: "/tmp/kestra-wd/tmp"
+          jdbc:
+            queues:
+              postgres:
+                table: queues
+          anonymousUsageReports:
+            enabled: false
+      GOOGLE_APPLICATION_CREDENTIALS: /credentials/gcp-sa.json
+
+networks:
+  telecom_edge:
+    external: true
+    name: telecom-edge

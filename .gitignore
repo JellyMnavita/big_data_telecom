@@ -46,6 +46,9 @@ terraform/*.tfvars
 terraform/crash.log
 terraform/override.tf
 
+# Local binaries (portable terraform, etc.)
+tools/
+
 # IDE / OS
 .idea/
 .vscode/

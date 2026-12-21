@@ -12,7 +12,7 @@ labels:
 
 inputs:
   - id: skip_cloud
-    type: BOOLEAN
+    type: BOOL
     defaults: false
 
 tasks:
@@ -26,13 +26,16 @@ tasks:
     beforeCommands:
       - pip install --quiet pandas pyarrow numpy gcsfs google-cloud-storage google-cloud-bigquery python-dotenv pyyaml requests
     namespaceFiles:
-      - orchestration/**
-      - .env
-      - credentials/**
-    env:
-      GOOGLE_APPLICATION_CREDENTIALS: "{{ workingDir }}/credentials/gcp-sa.json"
+      enabled: true
+      include:
+        - orchestration/**
+        - .env
+        - credentials/**
     commands:
       - |
+        set -eu
+        eval "$(python orchestration/export_env.py .env)"
+        export GOOGLE_APPLICATION_CREDENTIALS="${WORKING_DIR:-$PWD}/credentials/gcp-sa.json"
         if [ "{{ inputs.skip_cloud }}" = "true" ]; then
           python -m orchestration.ingest_telecom --local-only
         else
@@ -45,14 +48,22 @@ tasks:
     beforeCommands:
       - pip install --quiet dbt-bigquery python-dotenv
     namespaceFiles:
-      - dbt/**
-      - .env
-      - credentials/**
-    env:
-      GOOGLE_APPLICATION_CREDENTIALS: "{{ workingDir }}/credentials/gcp-sa.json"
-      DBT_PROFILES_DIR: "{{ workingDir }}/dbt"
+      enabled: true
+      include:
+        - orchestration/export_env.py
+        - dbt/**
+        - .env
+        - credentials/**
     commands:
-      - cd dbt && dbt deps --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir .
+      - |
+        set -eu
+        eval "$(python orchestration/export_env.py .env)"
+        export GOOGLE_APPLICATION_CREDENTIALS="${WORKING_DIR:-$PWD}/credentials/gcp-sa.json"
+        export DBT_PROFILES_DIR="${WORKING_DIR:-$PWD}/dbt"
+        cd dbt
+        dbt deps --profiles-dir .
+        dbt run --profiles-dir .
+        dbt test --profiles-dir .
 
   - id: log_success
     type: io.kestra.plugin.core.log.Log

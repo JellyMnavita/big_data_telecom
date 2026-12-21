@@ -50,7 +50,7 @@ yearly as (
         avg(mobile_internet_gap) as mobile_internet_gap,
         max(is_rdc) as is_rdc
     from base
-    group by 1, 2, 3, 4, 5
+    group by iso_code, country_name, region, year
 )
 
 select * from country_snapshot
